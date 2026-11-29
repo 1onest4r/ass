@@ -1,0 +1,35 @@
+{
+  "name": "hidden-bonus-dac4",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "dev": "npm run build && wrangler dev",
+    "start": "npm run build && wrangler dev",
+    "test": "vitest --config vitest.config.mts --run",
+    "test:ui": "vitest --config vitest.ui.config.ts --run",
+    "test:all": "npm run test && npm run test:ui",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.5.2",
+    "vite": "^8.4.0",
+    "vitest": "~4.1.0",
+    "wrangler": "^4.135.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
