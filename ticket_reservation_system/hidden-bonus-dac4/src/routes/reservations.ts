@@ -8,7 +8,7 @@ url: URL,
 env: Env
 ): Promise<Response | null> {
 if (request.method === "GET" && url.pathname === "/api/events") {
-const events = await eventRepository.findAll(env.DB);
+const events = await eventRepository.findAll(env.ticket_db);
 return Response.json(events);
 }
 
@@ -22,7 +22,7 @@ if (!validation.valid) {
 return Response.json({ error: validation.error }, { status: 400 });
 }
 try {
-const reservation = await reservationService.createReservation(env.DB, validation.value);
+const reservation = await reservationService.createReservation(env.ticket_db, validation.value);
 return Response.json({
 reservationId: reservation.id,
 seatCount: reservation.seatCount,
@@ -52,7 +52,7 @@ if (typeof cancelToken !== "string" || cancelToken.length === 0) {
 return Response.json({ error: "cancelToken is required" }, { status: 400 });
 }
 try {
-const result = await reservationService.cancelReservation(env.DB, cancelMatch[1], cancelToken);
+const result = await reservationService.cancelReservation(env.ticket_db, cancelMatch[1], cancelToken);
 return Response.json(result);
 } catch (error) {
 if (error instanceof Error && error.message === "RESERVATION_NOT_FOUND") {

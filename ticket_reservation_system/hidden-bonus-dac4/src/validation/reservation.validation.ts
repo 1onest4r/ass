@@ -3,7 +3,7 @@ eventId: string;
 seatCount: number;
 }
 
-export const MAX_SEATS = 5;
+export const MAX_SEATS = 1;
 
 export function validateReservationInput(
 data: unknown

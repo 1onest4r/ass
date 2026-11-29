@@ -19,37 +19,33 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("React group reservation", () => {
-  it("submits a valid three-seat reservation", async () => {
+describe("React single-seat reservation", () => {
+  it("submits a valid one-seat reservation", async () => {
     api.getEvents.mockResolvedValue([
       { id: "E001", name: "MIU Music Festival", price: 30, availableTickets: 10 }
     ]);
     api.createReservation.mockResolvedValue({
-      reservationId: "RES-3",
-      seatCount: 3,
+      reservationId: "RES-1",
+      seatCount: 1,
       cancelToken: "PRIVATE-TEST-CODE"
     });
 
     render(<App />);
-    const quantity = await screen.findByLabelText(/Number of seats/);
-    await userEvent.clear(quantity);
-    await userEvent.type(quantity, "3");
+    await screen.findByRole("button", { name: "Reserve seats" });
     await userEvent.click(screen.getByRole("button", { name: "Reserve seats" }));
 
-    expect(api.createReservation).toHaveBeenCalledWith("E001", 3);
-    expect(await screen.findByText(/Reserved 3 seat/)).toBeTruthy();
+    expect(api.createReservation).toHaveBeenCalledWith("E001", 1);
+    expect(await screen.findByText(/Reserved 1 seat/)).toBeTruthy();
   });
 
   it("shows the availability error for HTTP 409", async () => {
     api.getEvents.mockResolvedValue([
-      { id: "E001", name: "MIU Music Festival", price: 30, availableTickets: 2 }
+      { id: "E001", name: "MIU Music Festival", price: 30, availableTickets: 0 }
     ]);
     api.createReservation.mockRejectedValue(new Error("Not enough seats are available."));
 
     render(<App />);
-    const quantity = await screen.findByLabelText(/Number of seats/);
-    await userEvent.clear(quantity);
-    await userEvent.type(quantity, "3");
+    await screen.findByRole("button", { name: "Reserve seats" });
     await userEvent.click(screen.getByRole("button", { name: "Reserve seats" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("Not enough seats are available.");
@@ -63,7 +59,7 @@ describe("React group reservation", () => {
     render(<App />);
     const quantity = await screen.findByLabelText(/Number of seats/);
     await userEvent.clear(quantity);
-    await userEvent.type(quantity, "6");
+    await userEvent.type(quantity, "2");
     await userEvent.click(screen.getByRole("button", { name: "Reserve seats" }));
 
     expect(api.createReservation).not.toHaveBeenCalled();
@@ -73,7 +69,7 @@ describe("React group reservation", () => {
     api.getEvents.mockResolvedValue([
       { id: "E001", name: "MIU Music Festival", price: 30, availableTickets: 10 }
     ]);
-    api.cancelReservation.mockResolvedValue({ restoredSeats: 3 });
+    api.cancelReservation.mockResolvedValue({ restoredSeats: 1 });
 
     render(<App />);
     await screen.findByLabelText(/Reservation ID/);

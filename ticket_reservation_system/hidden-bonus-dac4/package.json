@@ -12,7 +12,8 @@
     "test:ui": "vitest --config vitest.ui.config.ts --run",
     "test:all": "npm run test && npm run test:ui",
     "typecheck": "tsc --noEmit",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "db:remote": "wrangler d1 migrations apply ticket-db --remote"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.0.0",

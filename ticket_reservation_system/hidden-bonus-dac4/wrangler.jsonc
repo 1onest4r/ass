@@ -13,9 +13,9 @@
 	"upload_source_maps": true,
 	"d1_databases": [
 		{
-			"binding": "DB",
+			"binding": "ticket_db",
 			"database_name": "ticket-db",
-			"database_id": "ticket-db-local"
+			"database_id": "78f34f61-1696-4905-8def-2c6a1d18d7e4"
 		}
 	],
 	"assets": {

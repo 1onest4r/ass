@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cancelReservation, createReservation, getEvents, type EventRecord } from "./api";
 
-const MAX_SEATS = 5;
+const MAX_SEATS = 1;
 
 export default function App() {
   const [events, setEvents] = useState<EventRecord[]>([]);
