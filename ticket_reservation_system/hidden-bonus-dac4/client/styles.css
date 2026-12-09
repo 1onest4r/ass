@@ -44,6 +44,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 54px); line-height: 1; }
 .event-row strong { display: block; font-size: 20px; }
 .event-row small { display: block; margin-top: 4px; color: #657278; }
 .availability { flex: none; font-family: Arial, sans-serif; font-size: 13px; color: #47575d; }
+.availability strong { font-size: inherit; }
 .actions { border-left: 1px solid #bdc7ca; padding-left: 28px; }
 .actions form { display: grid; gap: 9px; margin-bottom: 24px; }
 .actions h2 { margin: 0 0 5px; font-size: 21px; }

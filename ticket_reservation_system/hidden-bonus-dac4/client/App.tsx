@@ -10,6 +10,8 @@ export default function App() {
   const [seatCount, setSeatCount] = useState("1");
   const [cancelId, setCancelId] = useState("");
   const [cancelToken, setCancelToken] = useState("");
+  const [reservationCancelToken, setReservationCancelToken] = useState("");
+  const [reserving, setReserving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -30,6 +32,7 @@ export default function App() {
       ? events.filter((event) => event.name.toLowerCase().includes(keyword) || event.id.toLowerCase().includes(keyword))
       : events;
   }, [events, search]);
+  const selectedEvent = events.find((event) => event.id === selectedEventId);
 
   useEffect(() => {
     if (!selectedEventId && filteredEvents.length > 0) setSelectedEventId(filteredEvents[0].id);
@@ -48,13 +51,22 @@ export default function App() {
       setError("Choose an event.");
       return;
     }
+    setReserving(true);
     try {
       const receipt = await createReservation(selectedEventId, quantity);
-      await refreshEvents();
       setMessage(`Reserved ${receipt.seatCount} seat(s). Reservation ${receipt.reservationId}.`);
       setCancelId(receipt.reservationId);
+      setCancelToken(receipt.cancelToken);
+      setReservationCancelToken(receipt.cancelToken);
+      try {
+        await refreshEvents();
+      } catch {
+        setError("Reservation succeeded, but inventory refresh failed. Your reservation details are still available.");
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Reservation failed");
+    } finally {
+      setReserving(false);
     }
   };
 
@@ -64,9 +76,15 @@ export default function App() {
     setError("");
     try {
       await cancelReservation(cancelId, cancelToken);
+      setCancelId("");
       setCancelToken("");
-      await refreshEvents();
+      setReservationCancelToken("");
       setMessage("Reservation cancelled. The cancelled seats are available again.");
+      try {
+        await refreshEvents();
+      } catch {
+        setError("Cancellation succeeded, but inventory refresh failed. Refresh the event list before booking again.");
+      }
     } catch (cause) {
       setCancelToken("");
       setError(cause instanceof Error ? cause.message : "Cancellation failed");
@@ -90,7 +108,7 @@ export default function App() {
 
       <section className="workspace">
         <section className="event-list" aria-label="Events">
-          {filteredEvents.map((event) => (
+          {filteredEvents.length === 0 ? <p>No matching events.</p> : filteredEvents.map((event) => (
             <button
               type="button"
               className={selectedEventId === event.id ? "event-row selected" : "event-row"}
@@ -101,13 +119,15 @@ export default function App() {
                 <strong>{event.name}</strong>
                 <small>{event.id}</small>
               </span>
-              <span className="availability">{event.availableTickets} seats</span>
+              <span className="availability">
+                <strong>{event.reservedSeats}</strong> reserved · {event.availableTickets} available
+              </span>
             </button>
           ))}
         </section>
 
         <aside className="actions">
-          <form onSubmit={handleReserve}>
+          <form noValidate onSubmit={handleReserve}>
             <h2>Reserve seats</h2>
             <label htmlFor="event-id">Event</label>
             <select id="event-id" value={selectedEventId} onChange={(event) => setSelectedEventId(event.target.value)}>
@@ -124,7 +144,13 @@ export default function App() {
               value={seatCount}
               onChange={(event) => setSeatCount(event.target.value)}
             />
-            <button className="primary" type="submit">Reserve seats</button>
+            <button
+              className="primary"
+              type="submit"
+              disabled={reserving || !selectedEvent || selectedEvent.availableTickets < 1 || !filteredEvents.some((event) => event.id === selectedEventId)}
+            >
+              {reserving ? "Reserving..." : "Reserve seats"}
+            </button>
           </form>
 
           <form onSubmit={handleCancel}>
@@ -136,6 +162,11 @@ export default function App() {
             <button type="submit">Cancel reservation</button>
           </form>
 
+          {reservationCancelToken && (
+            <p className="notice">
+              Your private cancellation code: <code>{reservationCancelToken}</code>
+            </p>
+          )}
           {message && <p className="notice success" role="status">{message}</p>}
           {error && <p className="notice error" role="alert">{error}</p>}
         </aside>

@@ -14,8 +14,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "ticket-db",
-			"database_id": "ticket-db-local"
+			"database_name": "hidden-bonus-dac4-db",
+			"database_id": "5ffaa813-7d80-4a0e-8580-194616a21664"
 		}
 	],
 	"assets": {

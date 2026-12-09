@@ -3,6 +3,7 @@ export interface EventRecord {
   name: string;
   price: number;
   availableTickets: number;
+  reservedSeats: number;
 }
 
 export interface ReservationReceipt {

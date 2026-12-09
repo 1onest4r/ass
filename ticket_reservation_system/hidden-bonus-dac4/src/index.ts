@@ -4,6 +4,9 @@ export default {
 async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 const url = new URL(request.url);
 try {
+if (request.method === "GET" && url.pathname === "/api/health") {
+return Response.json({ status: "ok" });
+}
 const response = await handleReservationRoute(request, url, env);
 if (response) return response;
 if (env.ASSETS) return env.ASSETS.fetch(request);
